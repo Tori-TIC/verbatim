@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+_smoke.png
+.venv/
+_grid.png
