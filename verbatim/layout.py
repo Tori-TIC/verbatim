@@ -17,7 +17,7 @@ Two measurements do the work:
              author has not written yet. A hardcoded size is correct until someone rewrites the
              headline one word longer.
 """
-from PIL import ImageFont
+from . import fonts
 
 
 class Run:
@@ -124,6 +124,6 @@ def wrap(draw, text, font, max_w):
 def font_pair(base_path, accent_path):
     """A `font_for` callable that loads the two faces at a shared size."""
     def make(size):
-        return (ImageFont.truetype(base_path, size),
-                ImageFont.truetype(accent_path, max(1, int(size * 1.04))))
+        return (fonts.load(base_path, size),
+                fonts.load(accent_path, max(1, int(size * 1.04))))
     return make

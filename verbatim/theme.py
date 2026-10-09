@@ -4,44 +4,12 @@ A theme is data. The engine never names a colour or a font file, so adopting thi
 not mean adopting someone else's look - you pass your own Theme and the guarantees are unchanged.
 
 The two defaults exist to make the examples render on a clean machine, not to be a style
-recommendation. They deliberately use fonts that ship with the operating system, because a
-library whose quick start begins "first download three typefaces" does not get tried.
+recommendation. They deliberately use fonts that ship with the operating system (see fonts.py),
+because a library whose quick start begins "first download three typefaces" does not get tried.
 """
-import os
-import sys
+from . import fonts
 
-
-def _system_fonts():
-    """(regular, italic, bold) paths that exist on this machine.
-
-    Falls back through the usual locations per platform and finally to PIL's bundled font, so
-    `render` always has something to draw with. A missing font should degrade the LOOK, never
-    break the guarantee about the words.
-    """
-    candidates = {
-        "win32": [
-            (r"C:\Windows\Fonts\segoeui.ttf", r"C:\Windows\Fonts\segoeuii.ttf",
-             r"C:\Windows\Fonts\segoeuib.ttf"),
-            (r"C:\Windows\Fonts\arial.ttf", r"C:\Windows\Fonts\ariali.ttf",
-             r"C:\Windows\Fonts\arialbd.ttf"),
-        ],
-        "darwin": [
-            ("/System/Library/Fonts/Helvetica.ttc",) * 3,
-            ("/Library/Fonts/Arial.ttf", "/Library/Fonts/Arial Italic.ttf",
-             "/Library/Fonts/Arial Bold.ttf"),
-        ],
-    }.get(sys.platform, [
-        ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf",
-         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
-    ])
-    for group in candidates:
-        if all(os.path.exists(p) for p in group):
-            return group
-    return (None, None, None)
-
-
-_REG, _ITAL, _BOLD = _system_fonts()
+_REG, _ITAL, _BOLD = fonts.find("regular"), fonts.find("italic"), fonts.find("bold")
 
 
 class Theme:

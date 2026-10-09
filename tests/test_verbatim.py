@@ -81,6 +81,24 @@ class Refuses(unittest.TestCase):
         self.assertIn("DIGIT", str(ctx.exception))
 
 
+class Robustness(unittest.TestCase):
+    def test_missing_font_files_never_stop_a_card(self):
+        t = verbatim.Theme(base_font="/no/such.ttf", accent_font="/no/such2.ttf",
+                           note_font="/no/such3.ttf")
+        spec = {"headline": ["Still *drawn.*"], "note": "with no font files at all"}
+        _img, manifest = verbatim.render(spec, 800, 800, theme=t)
+        self.assertEqual(verbatim.compare(spec, manifest), [])
+
+    def test_two_accent_words_on_one_line_is_a_clear_error(self):
+        with self.assertRaises(verbatim.SpecError):
+            verbatim.render({"headline": ["*one* and *two*"]}, 800, 800)
+
+    def test_a_line_wholly_in_the_italic_accent_is_accepted(self):
+        spec = {"headline": ["Thanks to", "*your name here.*"]}
+        _img, manifest = verbatim.render(spec, 1080, 1080)
+        self.assertEqual(verbatim.compare(spec, manifest), [])
+
+
 class Geometry(unittest.TestCase):
     def test_nothing_is_drawn_below_the_safe_area(self):
         """The reason `safe` exists: vertical video covers the bottom of the frame."""

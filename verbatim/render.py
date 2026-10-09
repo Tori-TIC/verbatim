@@ -20,7 +20,7 @@ So: a card whose words cannot be trusted is not a card, and this returns an erro
 """
 from PIL import Image, ImageDraw
 
-from . import layout
+from . import fonts, layout
 from .theme import DARK
 
 
@@ -29,6 +29,14 @@ class Overflow(Exception):
 
     Carries the offending field and the measurement, because "it did not fit" is not actionable
     and "the note needs 412px of a 380px band" is.
+    """
+
+
+class SpecError(ValueError):
+    """The spec itself cannot be drawn as written (for example two accent words on one line).
+
+    Raised before anything is drawn, so a bad spec is reported as a bad spec and not discovered
+    later as a strange verification failure.
     """
 
 
@@ -110,13 +118,17 @@ def render(spec, width=1080, height=1080, theme=None, strict=True):
         head = [head]
     if not head:
         raise Overflow("headline is required; a card with no words has nothing to guarantee")
+    for line in head:
+        if line.count("*") not in (0, 2):
+            raise SpecError(
+                "headline line %r has %d asterisks; mark exactly one accent word per line, "
+                "like *this*, or none" % (line, line.count("*")))
 
     note = (spec.get("note") or "").strip()
     eyebrow = (spec.get("eyebrow") or "").strip()
 
-    from PIL import ImageFont
-    f_note = ImageFont.truetype(theme.note_font, max(12, int(34 * unit)))
-    f_eyebrow = ImageFont.truetype(theme.note_font, max(11, int(24 * unit)))
+    f_note = fonts.load(theme.note_font, max(12, int(34 * unit)))
+    f_eyebrow = fonts.load(theme.note_font, max(11, int(24 * unit)))
 
     # Decide the block's HEIGHT before drawing, so it can be placed in the band rather than hung
     # from its top edge. Top-anchored, a short block leaves the whole lower band dead and the
@@ -168,7 +180,7 @@ def render(spec, width=1080, height=1080, theme=None, strict=True):
             y += int(f_note.size * 1.35)
 
     if strict:
-        _assert_inside(manifest, left, top, right, bottom)
+        _assert_inside(manifest, left, top, right, bottom, side_slack=max(1, int(width * 0.01)))
         _assert_no_overlap(manifest)
     return img, [b.as_dict() for b in manifest]
 
@@ -182,7 +194,6 @@ def _slack(draw, spec, width, height, theme, top, bottom, column):
     and the size cannot be known until the height is. Measuring once with the full band, then
     placing, resolves that without either value being guessed.
     """
-    from PIL import ImageFont
     unit = width / 1080.0
     head = spec.get("headline") or []
     if isinstance(head, str):
@@ -190,8 +201,8 @@ def _slack(draw, spec, width, height, theme, top, bottom, column):
     note = (spec.get("note") or "").strip()
     eyebrow = (spec.get("eyebrow") or "").strip()
 
-    f_note = ImageFont.truetype(theme.note_font, max(12, int(34 * unit)))
-    f_eyebrow = ImageFont.truetype(theme.note_font, max(11, int(24 * unit)))
+    f_note = fonts.load(theme.note_font, max(12, int(34 * unit)))
+    f_eyebrow = fonts.load(theme.note_font, max(11, int(24 * unit)))
 
     used = int(f_eyebrow.size * 2.4) if eyebrow else 0
     rule_h = int(8 * unit) if theme.rule else 0
@@ -210,9 +221,16 @@ def _slack(draw, spec, width, height, theme, top, bottom, column):
     return max(0, (bottom - top) - used)
 
 
-def _assert_inside(manifest, left, top, right, bottom):
+def _assert_inside(manifest, left, top, right, bottom, side_slack=1):
+    """Every drawn box must sit inside the safe area.
+
+    `side_slack` is a few pixels of allowance on the LEFT and RIGHT edges only. An italic glyph
+    can lean a few pixels past the margin (its ink box starts left of where it was placed); that
+    is a property of the face, not clipped copy, and the margin is far wider than the lean. The
+    bottom edge, where platforms draw their own controls, keeps its 1px tolerance.
+    """
     for b in manifest:
-        if b.x < left - 1 or b.x + b.w > right + 1 or b.y + b.h > bottom + 1:
+        if b.x < left - side_slack or b.x + b.w > right + side_slack or b.y + b.h > bottom + 1:
             raise Overflow(
                 "%s %r is outside the safe area: box (%d,%d,%d,%d) vs (%d,%d,%d,%d)"
                 % (b.field, b.text, b.x, b.y, b.x + b.w, b.y + b.h, left, top, right, bottom))
