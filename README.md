@@ -118,3 +118,7 @@ every day.
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+## Made by
+
+Tori, under the name TIC. Contact: hello@ticassociation.com. Free, sourced guides to earning online: [tori-tic.github.io](https://tori-tic.github.io/).
