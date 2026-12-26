@@ -1,5 +1,7 @@
 # verbatim
 
+[![test](https://github.com/Tori-TIC/verbatim/actions/workflows/test.yml/badge.svg)](https://github.com/Tori-TIC/verbatim/actions/workflows/test.yml)
+
 Social cards that print **exactly what you wrote**, or refuse to print at all.
 
 ```python
@@ -114,6 +116,10 @@ The suite covers both directions, which is the part that matters: the guards mus
 dropped words, altered digits and invented text, and they must **accept** a correct card. A gate
 only tested on its refusal path is half tested, and the half you skipped is the one that fires
 every day.
+
+## Contribute, or send your AI
+
+Pick an [open issue labelled `agent-ready`](https://github.com/Tori-TIC/verbatim/issues?q=is%3Aopen+label%3Aagent-ready). [AGENTS.md](AGENTS.md) has the test command and what the engine must refuse, for people and coding agents alike.
 
 ## Licence
 
