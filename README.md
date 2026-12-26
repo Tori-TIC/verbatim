@@ -100,11 +100,11 @@ One accent word is emphasis. Two is decoration.
 
 ## Install
 
-```
-pip install pillow
+```bash
+pip install git+https://github.com/Tori-TIC/verbatim.git
 ```
 
-Then drop the `verbatim/` package next to your code. Python 3.8+, Pillow, nothing else.
+Python 3.8+, Pillow, nothing else.
 
 ## Tests
 

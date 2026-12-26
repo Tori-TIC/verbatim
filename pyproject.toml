@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verbatim"
+version = "0.1.0"
+description = "Social cards that print exactly what you wrote, or refuse to print at all."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.8"
+dependencies = ["Pillow"]
+
+[tool.setuptools]
+packages = ["verbatim"]
